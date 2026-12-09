@@ -89,6 +89,14 @@ export default function ClientProposalView({
         <article className="print-document bg-white rounded-2xl border border-slate-200 shadow-sm p-8 sm:p-10 space-y-7 text-slate-800">
           <header className="border-b border-slate-200 pb-6 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
             <div>
+              {proposal.logoUrl && (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src={proposal.logoUrl}
+                  alt={`${proposal.preparedBy} logo`}
+                  className="h-11 max-w-[180px] object-contain mb-3"
+                />
+              )}
               <p className="text-xs font-semibold uppercase tracking-wider text-indigo-600">
                 Project Proposal &amp; Scope of Work
               </p>

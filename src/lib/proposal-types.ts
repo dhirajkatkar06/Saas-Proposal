@@ -21,6 +21,7 @@ export const ProposalInputSchema = z.object({
     .url("Enter a valid payment URL starting with https://")
     .optional()
     .or(z.literal("")),
+  logoUrl: z.string().max(150000).optional().or(z.literal("")),
 });
 
 export type ProposalInput = z.infer<typeof ProposalInputSchema>;
@@ -34,6 +35,7 @@ export const MilestoneSchema = z.object({
 
 export const ProposalContentSchema = z.object({
   schemaVersion: z.number().default(1),
+  logoUrl: z.string().optional(),
   title: z.string(),
   preparedFor: z.string(),
   preparedBy: z.string(),

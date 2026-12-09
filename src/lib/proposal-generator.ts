@@ -61,6 +61,7 @@ function buildFallbackProposal(input: ProposalInput): ProposalContent {
 
   return {
     schemaVersion: 1,
+    logoUrl: input.logoUrl || undefined,
     title: `${input.serviceType} Proposal for ${input.clientName}`,
     preparedFor: input.clientName,
     preparedBy: input.senderName,
@@ -176,6 +177,9 @@ Return ONLY valid JSON matching this exact structure:
     const rawText = result.response.text();
     const parsed = JSON.parse(rawText);
     const validated = ProposalContentSchema.parse(parsed);
+    if (input.logoUrl) {
+      validated.logoUrl = input.logoUrl;
+    }
     return { proposal: validated, modelUsed: modelName };
   } catch (err) {
     console.error("Gemini generation failed, falling back:", err);

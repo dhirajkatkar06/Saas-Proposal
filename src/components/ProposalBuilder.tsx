@@ -16,6 +16,7 @@ import {
   X,
   Link2,
   Eye,
+  ImagePlus,
 } from "lucide-react";
 import {
   CURRENCIES,
@@ -50,6 +51,7 @@ interface ProposalBuilderProps {
 }
 
 const STORAGE_KEY = "scopecraft_saved_proposals_v1";
+const LOGO_STORAGE_KEY = "scopecraft_saved_logo_v1";
 const FREE_LIMIT = 2;
 
 const SAMPLE_INPUT = {
@@ -77,6 +79,7 @@ export default function ProposalBuilder({
   const [currency, setCurrency] = useState<Currency>(SAMPLE_INPUT.currency);
   const [tone, setTone] = useState<Tone>(SAMPLE_INPUT.tone);
   const [paymentLink, setPaymentLink] = useState("");
+  const [logoUrl, setLogoUrl] = useState("");
 
   const [proposal, setProposal] = useState<ProposalContent | null>(null);
   const [activeProposalId, setActiveProposalId] = useState<string | null>(null);
@@ -129,8 +132,54 @@ export default function ProposalBuilder({
   }, []);
 
   useEffect(() => {
+    try {
+      const savedLogo = localStorage.getItem(LOGO_STORAGE_KEY);
+      if (savedLogo) setLogoUrl(savedLogo);
+    } catch {
+      // Ignore storage errors
+    }
     loadAccountData();
   }, [loadAccountData]);
+
+  const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const maxH = 96;
+        const maxW = 280;
+        const scale = Math.min(maxW / img.width, maxH / img.height, 1);
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const dataUrl = canvas.toDataURL("image/png");
+        setLogoUrl(dataUrl);
+        try {
+          localStorage.setItem(LOGO_STORAGE_KEY, dataUrl);
+        } catch {
+          // Ignore storage errors
+        }
+      };
+      if (typeof reader.result === "string") {
+        img.src = reader.result;
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleRemoveLogo = () => {
+    setLogoUrl("");
+    try {
+      localStorage.removeItem(LOGO_STORAGE_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+  };
 
   const persistLocal = (list: SavedProposal[]) => {
     setSavedList(list);
@@ -199,6 +248,7 @@ export default function ProposalBuilder({
           currency,
           tone,
           paymentLink,
+          logoUrl,
         }),
       });
 
@@ -508,6 +558,41 @@ export default function ProposalBuilder({
 
             <div>
               <label className="block text-xs font-medium text-slate-600 mb-1">
+                Your Logo <span className="text-slate-400">(optional, appears on PDF &amp; link)</span>
+              </label>
+              <div className="flex items-center gap-3">
+                <label className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700 cursor-pointer">
+                  <ImagePlus className="w-3.5 h-3.5 text-indigo-600" />
+                  {logoUrl ? "Change Logo" : "Upload Logo"}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleLogoUpload}
+                    className="hidden"
+                  />
+                </label>
+                {logoUrl && (
+                  <div className="flex items-center gap-2">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={logoUrl}
+                      alt="Uploaded logo"
+                      className="h-8 max-w-[120px] object-contain rounded border border-slate-200 bg-white p-0.5"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleRemoveLogo}
+                      className="text-xs text-slate-400 hover:text-red-600 cursor-pointer"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-slate-600 mb-1">
                 Deposit / Payment Link <span className="text-slate-400">(optional)</span>
               </label>
               <input
@@ -675,6 +760,14 @@ export default function ProposalBuilder({
               <article className="print-document bg-white rounded-2xl border border-slate-200 shadow-sm p-8 sm:p-10 space-y-7 text-slate-800">
                 <header className="border-b border-slate-200 pb-6 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
                   <div>
+                    {proposal.logoUrl && (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img
+                        src={proposal.logoUrl}
+                        alt={`${proposal.preparedBy} logo`}
+                        className="h-11 max-w-[180px] object-contain mb-3"
+                      />
+                    )}
                     <p className="text-xs font-semibold uppercase tracking-wider text-indigo-600">
                       Project Proposal &amp; Scope of Work
                     </p>
