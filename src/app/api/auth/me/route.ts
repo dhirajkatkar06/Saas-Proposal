@@ -19,6 +19,9 @@ export async function GET() {
       .select({
         id: proposals.id,
         createdAt: proposals.createdAt,
+        status: proposals.status,
+        approvedBy: proposals.approvedBy,
+        approvedAt: proposals.approvedAt,
         content: proposals.contentJson,
       })
       .from(proposals)

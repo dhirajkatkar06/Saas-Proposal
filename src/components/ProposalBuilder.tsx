@@ -14,6 +14,7 @@ import {
   LogOut,
   Crown,
   X,
+  Link2,
 } from "lucide-react";
 import {
   CURRENCIES,
@@ -26,6 +27,8 @@ import {
 interface SavedProposal {
   id: string;
   createdAt: string;
+  status?: string;
+  approvedBy?: string | null;
   content: ProposalContent;
 }
 
@@ -71,6 +74,8 @@ export default function ProposalBuilder({
   const [tone, setTone] = useState<Tone>(SAMPLE_INPUT.tone);
 
   const [proposal, setProposal] = useState<ProposalContent | null>(null);
+  const [activeProposalId, setActiveProposalId] = useState<string | null>(null);
+  const [linkCopied, setLinkCopied] = useState(false);
   const [savedList, setSavedList] = useState<SavedProposal[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -100,6 +105,7 @@ export default function ProposalBuilder({
         setSavedList(data.proposals ?? []);
         if (data.proposals?.length > 0) {
           setProposal((prev) => prev ?? data.proposals[0].content);
+          setActiveProposalId((prev) => prev ?? data.proposals[0].id);
         }
       } else {
         setUser(null);
@@ -205,11 +211,13 @@ export default function ProposalBuilder({
       }
 
       setProposal(data.proposal);
+      setActiveProposalId(data.id ?? null);
       setUsingFallback(Boolean(data.usingFallback));
 
       const newItem: SavedProposal = {
         id: data.id || crypto.randomUUID(),
         createdAt: new Date().toISOString(),
+        status: "draft",
         content: data.proposal,
       };
 
@@ -260,6 +268,14 @@ export default function ProposalBuilder({
     await navigator.clipboard.writeText(text);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+  };
+
+  const handleCopyClientLink = async () => {
+    if (!activeProposalId) return;
+    const url = `${window.location.origin}/p/${activeProposalId}`;
+    await navigator.clipboard.writeText(url);
+    setLinkCopied(true);
+    setTimeout(() => setLinkCopied(false), 2000);
   };
 
   const handleDeleteSaved = async (id: string) => {
@@ -529,14 +545,25 @@ export default function ProposalBuilder({
                   >
                     <button
                       type="button"
-                      onClick={() => setProposal(item.content)}
+                      onClick={() => {
+                        setProposal(item.content);
+                        setActiveProposalId(user ? item.id : null);
+                      }}
                       className="text-left flex-1 min-w-0 cursor-pointer"
                     >
-                      <p className="text-xs font-medium text-slate-900 truncate">
-                        {item.content.title}
-                      </p>
+                      <div className="flex items-center gap-1.5">
+                        <p className="text-xs font-medium text-slate-900 truncate">
+                          {item.content.title}
+                        </p>
+                        {item.status === "won" && (
+                          <span className="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">
+                            WON
+                          </span>
+                        )}
+                      </div>
                       <p className="text-[11px] text-slate-500">
                         {item.content.totalBudget} • {item.content.date}
+                        {item.approvedBy ? ` • Signed by ${item.approvedBy}` : ""}
                       </p>
                     </button>
                     <button
@@ -564,7 +591,26 @@ export default function ProposalBuilder({
                   <ShieldCheck className="w-4 h-4 text-emerald-600" />
                   Click any text below to edit before exporting
                 </span>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  {user && activeProposalId && (
+                    <button
+                      type="button"
+                      onClick={handleCopyClientLink}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 text-xs font-semibold text-indigo-700 cursor-pointer"
+                    >
+                      {linkCopied ? (
+                        <>
+                          <Check className="w-3.5 h-3.5 text-emerald-600" />
+                          Client Link Copied
+                        </>
+                      ) : (
+                        <>
+                          <Link2 className="w-3.5 h-3.5" />
+                          Copy Client Link
+                        </>
+                      )}
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={handleCopyText}
