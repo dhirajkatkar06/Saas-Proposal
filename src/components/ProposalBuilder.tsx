@@ -925,6 +925,15 @@ export default function ProposalBuilder({
                     ))}
                   </ol>
                 </section>
+
+                <footer className="border-t border-slate-100 pt-4 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+                  <span>
+                    &copy; {new Date().getFullYear()} {proposal.preparedBy} &bull; Confidential Proposal Prepared for {proposal.preparedFor}
+                  </span>
+                  {!isPaid && (
+                    <span className="no-print">Created with ScopeCraft</span>
+                  )}
+                </footer>
               </article>
             </div>
           ) : (

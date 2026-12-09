@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import { CheckCircle2, Download, PenLine, Loader2, ExternalLink } from "lucide-react";
 import type { ProposalContent } from "@/lib/proposal-types";
 
@@ -11,6 +12,7 @@ interface ClientProposalViewProps {
   initialApprovedBy: string | null;
   initialApprovedAt: string | null;
   paymentLink: string | null;
+  isWhiteLabel?: boolean;
 }
 
 export default function ClientProposalView({
@@ -20,6 +22,7 @@ export default function ClientProposalView({
   initialApprovedBy,
   initialApprovedAt,
   paymentLink,
+  isWhiteLabel = false,
 }: ClientProposalViewProps) {
   const [status, setStatus] = useState(initialStatus);
   const [approvedBy, setApprovedBy] = useState(initialApprovedBy);
@@ -220,6 +223,20 @@ export default function ClientProposalView({
               ))}
             </ol>
           </section>
+
+          <footer className="border-t border-slate-100 pt-4 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+            <span>
+              &copy; {new Date().getFullYear()} {proposal.preparedBy} &bull; Confidential Proposal Prepared for {proposal.preparedFor}
+            </span>
+            {!isWhiteLabel && (
+              <Link
+                href="/"
+                className="hover:text-indigo-600 transition no-print"
+              >
+                Powered by ScopeCraft
+              </Link>
+            )}
+          </footer>
         </article>
 
         {/* Client Approve & Sign Card */}

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { eq } from "drizzle-orm";
 import type { Metadata } from "next";
 import { db } from "@/db";
-import { proposals } from "@/db/schema";
+import { proposals, users } from "@/db/schema";
 import ClientProposalView from "@/components/ClientProposalView";
 
 const UUID_RE =
@@ -31,8 +31,10 @@ async function ProposalLoader({
       approvedAt: proposals.approvedAt,
       paymentLink: proposals.paymentLink,
       content: proposals.contentJson,
+      ownerPlanTier: users.planTier,
     })
     .from(proposals)
+    .leftJoin(users, eq(proposals.userId, users.id))
     .where(eq(proposals.id, id))
     .limit(1);
 
@@ -40,6 +42,9 @@ async function ProposalLoader({
   if (!row) {
     notFound();
   }
+
+  const isWhiteLabel =
+    row.ownerPlanTier === "pro" || row.ownerPlanTier === "lifetime";
 
   return (
     <ClientProposalView
@@ -49,6 +54,7 @@ async function ProposalLoader({
       initialApprovedBy={row.approvedBy}
       initialApprovedAt={row.approvedAt ? row.approvedAt.toISOString() : null}
       paymentLink={row.paymentLink}
+      isWhiteLabel={isWhiteLabel}
     />
   );
 }
