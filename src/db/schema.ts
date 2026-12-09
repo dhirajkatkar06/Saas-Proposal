@@ -42,6 +42,9 @@ export const proposals = pgTable("proposals", {
   status: text("status").notNull().default("draft"), // 'draft' | 'sent' | 'won'
   approvedBy: text("approved_by"),
   approvedAt: timestamp("approved_at", { withTimezone: true }),
+  viewCount: integer("view_count").notNull().default(0),
+  lastViewedAt: timestamp("last_viewed_at", { withTimezone: true }),
+  paymentLink: text("payment_link"),
   schemaVersion: integer("schema_version").notNull().default(1),
   contentJson: jsonb("content_json").$type<ProposalContent>().notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),

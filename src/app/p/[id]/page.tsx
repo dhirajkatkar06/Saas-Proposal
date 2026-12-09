@@ -29,6 +29,7 @@ async function ProposalLoader({
       status: proposals.status,
       approvedBy: proposals.approvedBy,
       approvedAt: proposals.approvedAt,
+      paymentLink: proposals.paymentLink,
       content: proposals.contentJson,
     })
     .from(proposals)
@@ -47,6 +48,7 @@ async function ProposalLoader({
       initialStatus={row.status}
       initialApprovedBy={row.approvedBy}
       initialApprovedAt={row.approvedAt ? row.approvedAt.toISOString() : null}
+      paymentLink={row.paymentLink}
     />
   );
 }

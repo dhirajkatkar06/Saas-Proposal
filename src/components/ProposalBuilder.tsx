@@ -15,6 +15,7 @@ import {
   Crown,
   X,
   Link2,
+  Eye,
 } from "lucide-react";
 import {
   CURRENCIES,
@@ -29,6 +30,9 @@ interface SavedProposal {
   createdAt: string;
   status?: string;
   approvedBy?: string | null;
+  viewCount?: number;
+  lastViewedAt?: string | null;
+  paymentLink?: string | null;
   content: ProposalContent;
 }
 
@@ -72,6 +76,7 @@ export default function ProposalBuilder({
   const [budget, setBudget] = useState(SAMPLE_INPUT.budget);
   const [currency, setCurrency] = useState<Currency>(SAMPLE_INPUT.currency);
   const [tone, setTone] = useState<Tone>(SAMPLE_INPUT.tone);
+  const [paymentLink, setPaymentLink] = useState("");
 
   const [proposal, setProposal] = useState<ProposalContent | null>(null);
   const [activeProposalId, setActiveProposalId] = useState<string | null>(null);
@@ -193,6 +198,7 @@ export default function ProposalBuilder({
           budget,
           currency,
           tone,
+          paymentLink,
         }),
       });
 
@@ -500,6 +506,22 @@ export default function ProposalBuilder({
               </div>
             </div>
 
+            <div>
+              <label className="block text-xs font-medium text-slate-600 mb-1">
+                Deposit / Payment Link <span className="text-slate-400">(optional)</span>
+              </label>
+              <input
+                type="url"
+                value={paymentLink}
+                onChange={(e) => setPaymentLink(e.target.value)}
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                placeholder="https://buy.stripe.com/... or PayPal/Razorpay link"
+              />
+              <p className="text-[11px] text-slate-400 mt-1">
+                Shown as a &quot;Pay Kickoff Deposit&quot; button right after your client approves.
+              </p>
+            </div>
+
             {error && (
               <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg p-2.5">
                 {error}
@@ -561,9 +583,19 @@ export default function ProposalBuilder({
                           </span>
                         )}
                       </div>
-                      <p className="text-[11px] text-slate-500">
-                        {item.content.totalBudget} • {item.content.date}
-                        {item.approvedBy ? ` • Signed by ${item.approvedBy}` : ""}
+                      <p className="text-[11px] text-slate-500 flex flex-wrap items-center gap-x-2">
+                        <span>{item.content.totalBudget} • {item.content.date}</span>
+                        {user && typeof item.viewCount === "number" && (
+                          <span className="inline-flex items-center gap-0.5 text-indigo-600 font-medium">
+                            <Eye className="w-3 h-3" />
+                            {item.viewCount} {item.viewCount === 1 ? "view" : "views"}
+                          </span>
+                        )}
+                        {item.approvedBy && (
+                          <span className="text-emerald-700 font-medium">
+                            • Signed by {item.approvedBy}
+                          </span>
+                        )}
                       </p>
                     </button>
                     <button

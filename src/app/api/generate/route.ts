@@ -86,6 +86,7 @@ export async function POST(req: NextRequest) {
               serviceType: parsed.data.serviceType,
               currency: parsed.data.currency,
               totalAmount: proposal.totalBudget,
+              paymentLink: parsed.data.paymentLink || null,
               contentJson: proposal,
             })
             .returning({ id: proposals.id });

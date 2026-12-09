@@ -22,6 +22,9 @@ export async function GET() {
         status: proposals.status,
         approvedBy: proposals.approvedBy,
         approvedAt: proposals.approvedAt,
+        viewCount: proposals.viewCount,
+        lastViewedAt: proposals.lastViewedAt,
+        paymentLink: proposals.paymentLink,
         content: proposals.contentJson,
       })
       .from(proposals)

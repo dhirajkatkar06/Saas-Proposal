@@ -15,6 +15,12 @@ export const ProposalInputSchema = z.object({
   budget: z.string().min(1, "Budget is required").max(50),
   currency: z.enum(CURRENCIES).default("USD"),
   tone: z.enum(TONES).default("Professional"),
+  paymentLink: z
+    .string()
+    .trim()
+    .url("Enter a valid payment URL starting with https://")
+    .optional()
+    .or(z.literal("")),
 });
 
 export type ProposalInput = z.infer<typeof ProposalInputSchema>;

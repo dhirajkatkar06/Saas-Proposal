@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { CheckCircle2, Download, PenLine, Loader2 } from "lucide-react";
+import { useState, useEffect } from "react";
+import { CheckCircle2, Download, PenLine, Loader2, ExternalLink } from "lucide-react";
 import type { ProposalContent } from "@/lib/proposal-types";
 
 interface ClientProposalViewProps {
@@ -10,6 +10,7 @@ interface ClientProposalViewProps {
   initialStatus: string;
   initialApprovedBy: string | null;
   initialApprovedAt: string | null;
+  paymentLink: string | null;
 }
 
 export default function ClientProposalView({
@@ -18,6 +19,7 @@ export default function ClientProposalView({
   initialStatus,
   initialApprovedBy,
   initialApprovedAt,
+  paymentLink,
 }: ClientProposalViewProps) {
   const [status, setStatus] = useState(initialStatus);
   const [approvedBy, setApprovedBy] = useState(initialApprovedBy);
@@ -27,6 +29,10 @@ export default function ClientProposalView({
   const [error, setError] = useState<string | null>(null);
 
   const isWon = status === "won";
+
+  useEffect(() => {
+    fetch(`/api/proposals/${id}/view`, { method: "POST" }).catch(() => {});
+  }, [id]);
 
   const handleApprove = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -211,24 +217,37 @@ export default function ClientProposalView({
         {/* Client Approve & Sign Card */}
         <section className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 no-print">
           {isWon ? (
-            <div className="flex items-start gap-3 text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl p-4">
-              <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
-              <div>
-                <h3 className="text-sm font-bold">
-                  Proposal Approved &amp; Signed
-                </h3>
-                <p className="text-xs text-emerald-700 mt-1">
-                  Signed by <strong>{approvedBy}</strong>
-                  {approvedAt
-                    ? ` on ${new Date(approvedAt).toLocaleDateString("en-US", {
-                        year: "numeric",
-                        month: "long",
-                        day: "numeric",
-                      })}`
-                    : ""}
-                  .
-                </p>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl p-4">
+              <div className="flex items-start gap-3">
+                <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+                <div>
+                  <h3 className="text-sm font-bold">
+                    Proposal Approved &amp; Signed
+                  </h3>
+                  <p className="text-xs text-emerald-700 mt-1">
+                    Signed by <strong>{approvedBy}</strong>
+                    {approvedAt
+                      ? ` on ${new Date(approvedAt).toLocaleDateString("en-US", {
+                          year: "numeric",
+                          month: "long",
+                          day: "numeric",
+                        })}`
+                      : ""}
+                    .
+                  </p>
+                </div>
               </div>
+              {paymentLink && (
+                <a
+                  href={paymentLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-4 py-2.5 text-xs shrink-0"
+                >
+                  Pay Kickoff Deposit
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              )}
             </div>
           ) : (
             <form onSubmit={handleApprove} className="space-y-4">
