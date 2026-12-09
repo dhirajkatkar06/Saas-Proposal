@@ -15,12 +15,31 @@ export async function POST(req: NextRequest) {
 
   if (webhookSecret) {
     const signature = req.headers.get("webhook-signature") ?? "";
-    const expected = crypto
-      .createHmac("sha256", webhookSecret)
-      .update(rawBody)
-      .digest("hex");
+    const webhookId = req.headers.get("webhook-id") ?? "";
+    const webhookTimestamp = req.headers.get("webhook-timestamp") ?? "";
 
-    if (!signature.includes(expected)) {
+    let isValid = false;
+    if (webhookSecret.startsWith("whsec_") && webhookId && webhookTimestamp) {
+      // Standard Webhooks (used by Polar.sh): base64-decoded secret over `${id}.${timestamp}.${body}`
+      const secretBytes = Buffer.from(webhookSecret.slice(6), "base64");
+      const signedContent = `${webhookId}.${webhookTimestamp}.${rawBody}`;
+      const expectedBase64 = crypto
+        .createHmac("sha256", secretBytes)
+        .update(signedContent)
+        .digest("base64");
+      isValid = signature.split(" ").some((part) => {
+        const [, sig] = part.split(",");
+        return sig === expectedBase64;
+      });
+    } else {
+      const expectedHex = crypto
+        .createHmac("sha256", webhookSecret)
+        .update(rawBody)
+        .digest("hex");
+      isValid = signature.includes(expectedHex);
+    }
+
+    if (!isValid) {
       return NextResponse.json({ error: "Invalid signature" }, { status: 401 });
     }
   }
@@ -51,8 +70,8 @@ export async function POST(req: NextRequest) {
         const nextTier = isCanceled
           ? "free"
           : eventType === "order.paid"
-          ? "lifetime"
-          : "pro";
+            ? "lifetime"
+            : "pro";
 
         const nextStatus = isCanceled ? "canceled" : "active";
 
